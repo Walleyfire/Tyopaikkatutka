@@ -40,6 +40,13 @@ if ($SignedRelease) {
     if (!$env:TAURI_UPDATER_PUBLIC_KEY -or !$env:TAURI_SIGNING_PRIVATE_KEY) {
         throw 'Signed release requires TAURI_UPDATER_PUBLIC_KEY and TAURI_SIGNING_PRIVATE_KEY.'
     }
+    # Windows PowerShell stdin may prepend UTF-8 BOM to the GitHub secret.
+    # The Tauri signing key is ASCII base64; normalize only encoding/whitespace, never rotate keys.
+    $env:TAURI_SIGNING_PRIVATE_KEY = $env:TAURI_SIGNING_PRIVATE_KEY.Trim().TrimStart([char]0xFEFF).Trim() -replace '\s', ''
+    try {
+        $null = [Convert]::FromBase64String($env:TAURI_SIGNING_PRIVATE_KEY)
+    } catch { throw 'Signing secret is not valid base64 after UTF-8 normalization.' }
+    if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)) { throw 'Signing secret is empty.' }
     $override = Join-Path $root '.build/release-config.json'
     $config = @{
         bundle = @{ createUpdaterArtifacts = $true }
