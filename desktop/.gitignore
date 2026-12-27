@@ -1,0 +1,13 @@
+node_modules/
+dist/
+target/
+.build/
+src-tauri/worker/tyopaikkatutka-engine/
+src-tauri/gen/
+__pycache__/
+*.pyc
+engine/config.json
+engine/data/
+engine/logs/
+engine/raportit/
+engine/varmuuskopiot/

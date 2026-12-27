@@ -1,5 +1,11 @@
 # Työpaikkatutka
 
+## Työpaikkatutka 2.0.1 (Rust / Tauri)
+
+Uusi Windows-työpöytäversio on kansiossa [desktop](desktop/). Kun allekirjoitettu koonti on julkaistu, lataa asennusohjelma [Releases-sivulta](https://github.com/Walleyfire/Tyopaikkatutka/releases/latest). Päivitykset tarkistetaan sovelluksen Päivitykset-välilehdellä. Omistajan kertaluonteinen allekirjoitusohje: [PAIVITYKSET.md](desktop/PAIVITYKSET.md).
+
+Alkuperäinen Python-versio 1.6.3 jää talteen alla olevine ohjeineen.
+
 Versio 1.6.3
 
 Windowsilla toimiva työnhakuvahti. Ohjelma tarkistaa valitut työnantajien
