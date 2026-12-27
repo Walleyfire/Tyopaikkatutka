@@ -22,8 +22,16 @@ if ($hasSecret -or $hasVar) {
 if (!(Test-Path $key) -and !(Test-Path $pub)) {
     New-Item -ItemType Directory -Force $keyDir | Out-Null
     # Tauri CLI prints the private key in its output. Suppress output.
-    & npx.cmd --yes @tauri-apps/cli@2 signer generate --ci -w $key *> $null
-    if ($LASTEXITCODE -ne 0) { throw 'Updater key generation failed.' }
+    # Windows PowerShell 5.1 can turn harmless native stderr warnings into terminating errors when redirected.
+    $previousPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        & npx.cmd --yes @tauri-apps/cli@2 signer generate --ci -w $key *> $null
+        $signerExit = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousPreference
+    }
+    if ($signerExit -ne 0) { throw 'Updater key generation failed.' }
 }
 if (!(Test-Path $key) -or !(Test-Path $pub)) { throw 'Incomplete local key pair. Do not overwrite or delete existing keys.' }
 $publicKey = (Get-Content -Raw $pub).Trim()
