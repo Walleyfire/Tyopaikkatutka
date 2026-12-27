@@ -1,5 +1,6 @@
 """Integration tests use only synthetic databases and loopback fixtures."""
 import json, os, sqlite3, subprocess, sys, tempfile, unittest
+from contextlib import closing
 from pathlib import Path
 from datetime import datetime
 ROOT=Path(__file__).resolve().parents[1]
@@ -21,7 +22,7 @@ class BridgeTests(unittest.TestCase):
             config["profile"]["preferred_locations"]=["Vantaa"]
             call(old,"save",{"config":config})
             db=old/"data/jobs.db"
-            with sqlite3.connect(db) as con:
+            with closing(sqlite3.connect(db)) as con, con:
                 con.execute("""INSERT INTO jobs(fingerprint,canonical_key,url,title,company,location,source,links_json,score,status,applied_at,applied_once,first_seen,last_seen)
                 VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",("test","key","https://example.com/job","Varastotyöntekijä","Testi Oy","Vantaa","Test", '[{"source":"Test","url":"https://example.com/job"}]',80,"ignored","2026-07-26T08:00:00",1,datetime.now().isoformat(),datetime.now().isoformat()))
                 con.execute("INSERT INTO runs(started_at,finished_at,found_count,new_count) VALUES(?,?,?,?)",("2026-07-26","2026-07-26",1,1))
